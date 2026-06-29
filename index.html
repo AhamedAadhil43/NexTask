@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexTask — Smart Task Planner</title>
+  <meta name="description"
+    content="NexTask — A beautiful todo list with scheduling and reminders to organize your day." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Background Blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">NexTask</span>
+      </div>
+      <p id="date-display" class="date-display"></p>
+    </div>
+    <div class="header-right">
+      <div class="stats-pill">
+        <span id="completed-count">0</span>/<span id="total-count">0</span> done
+      </div>
+      <!-- THEME TOGGLE -->
+      <label class="theme-toggle" for="theme-switch" title="Toggle dark mode">
+        <input type="checkbox" id="theme-switch" />
+        <span class="toggle-track">
+          <span class="toggle-thumb">
+            <span class="icon sun">☀️</span>
+            <span class="icon moon">🌙</span>
+          </span>
+        </span>
+      </label>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ADD TASK CARD -->
+    <section class="add-card glass-card" aria-label="Add new task">
+      <h2 class="section-title">Add a Task</h2>
+      <form id="task-form" autocomplete="off">
+        <div class="form-row">
+          <input type="text" id="task-input" class="input-field" placeholder="What needs to be done?" required
+            maxlength="120" />
+        </div>
+        <div class="form-row form-row--split">
+          <div class="field-group">
+            <label class="field-label" for="task-date">📅 Date</label>
+            <input type="date" id="task-date" class="input-field" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="task-time">🕐 Time</label>
+            <input type="time" id="task-time" class="input-field" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="task-priority">🏷 Priority</label>
+            <select id="task-priority" class="input-field">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row--split">
+          <div class="field-group">
+            <label class="field-label" for="task-category">📂 Category</label>
+            <select id="task-category" class="input-field">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="health">Health</option>
+              <option value="shopping">Shopping</option>
+              <option value="finance">Finance</option>
+            </select>
+          </div>
+          <div class="field-group reminder-group">
+            <label class="field-label">🔔 Reminder</label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="task-reminder" />
+              <span class="checkmark"></span>
+              Enable reminder
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary" id="add-btn">
+          <span class="btn-icon">+</span> Add Task
+        </button>
+      </form>
+    </section>
+
+    <!-- FILTERS & SEARCH -->
+    <section class="controls-bar" aria-label="Filter controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" class="search-input" placeholder="Search tasks…" />
+      </div>
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab active" data-filter="all" role="tab">All</button>
+        <button class="filter-tab" data-filter="pending" role="tab">Pending</button>
+        <button class="filter-tab" data-filter="completed" role="tab">Completed</button>
+        <button class="filter-tab" data-filter="today" role="tab">Today</button>
+      </div>
+      <div class="sort-wrap">
+        <select id="sort-select" class="input-field input-field--sm">
+          <option value="created">Sort: Newest</option>
+          <option value="date">Sort: Date</option>
+          <option value="priority">Sort: Priority</option>
+          <option value="name">Sort: Name</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- TASK LIST -->
+    <section class="task-section" aria-label="Task list">
+      <div id="task-list" class="task-list">
+        <!-- Tasks rendered here -->
+      </div>
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-illustration">🌿</div>
+        <p class="empty-title">All clear!</p>
+        <p class="empty-sub">Add your first task above to get started.</p>
+      </div>
+    </section>
+
+    <!-- PROGRESS BAR -->
+    <section class="progress-section glass-card" aria-label="Progress">
+      <div class="progress-header">
+        <span class="progress-label">Daily Progress</span>
+        <span id="progress-percent" class="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div class="category-stats" id="category-stats"></div>
+    </section>
+
+  </main>
+
+  <!-- REMINDER NOTIFICATION -->
+  <div id="notification" class="notification" role="alert" aria-live="assertive">
+    <div class="notification-icon">🔔</div>
+    <div class="notification-body">
+      <p class="notification-title">NexTask Reminder!</p>
+      <p id="notification-text" class="notification-message"></p>
+    </div>
+    <button class="notification-close" id="notif-close">✕</button>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="edit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Edit Task">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Task</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="form-row">
+          <input type="text" id="edit-name" class="input-field" placeholder="Task name" required maxlength="120" />
+        </div>
+        <div class="form-row form-row--split">
+          <div class="field-group">
+            <label class="field-label" for="edit-date">📅 Date</label>
+            <input type="date" id="edit-date" class="input-field" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="edit-time">🕐 Time</label>
+            <input type="time" id="edit-time" class="input-field" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="edit-priority">🏷 Priority</label>
+            <select id="edit-priority" class="input-field">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row form-row--split">
+          <div class="field-group">
+            <label class="field-label" for="edit-category">📂 Category</label>
+            <select id="edit-category" class="input-field">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="health">Health</option>
+              <option value="shopping">Shopping</option>
+              <option value="finance">Finance</option>
+            </select>
+          </div>
+          <div class="field-group reminder-group">
+            <label class="field-label">🔔 Reminder</label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="edit-reminder" />
+              <span class="checkmark"></span>
+              Enable reminder
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
